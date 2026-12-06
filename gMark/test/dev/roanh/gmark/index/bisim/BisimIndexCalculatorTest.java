@@ -28,7 +28,6 @@ import java.util.Map.Entry;
 
 import org.junit.jupiter.api.Test;
 
-import dev.roanh.cpqindex.Index;
 import dev.roanh.cpqindex.IndexUtil;
 import dev.roanh.cpqindex.LabelSequence;
 import dev.roanh.gmark.type.schema.Predicate;
@@ -141,49 +140,38 @@ public class BisimIndexCalculatorTest{
 //	}
 	
 	@Test
-	public void robotsK2NoLabels() throws IOException, ClassNotFoundException, IllegalArgumentException, InterruptedException{
+	public void robotsK2FullSize() throws IOException, IllegalArgumentException{
 		UniqueGraph<Integer, Predicate> graph = IndexUtil.readGraph(ClassLoader.getSystemResourceAsStream("robots.edge"));
-		List<Entry<List<String>, List<String>>> bin = readGraph("robots2.bin");
 		
-		Index index = new Index(graph, 2, false, false, 1);
-		index.sort();
+		BisimIndexCalculator calculator = new BisimIndexCalculator();
+		calculator.setK(2);
+		calculator.setSorted(true);
+		BisimIndexFull index = calculator.computeFull(graph);
 		
-		List<Index.Block> blocks = index.getBlocks();
-		assertEquals(7713, bin.size());
-		assertEquals(7713, blocks.size());
-		
-		Iterator<Index.Block> iter = blocks.iterator();
-		Iterator<Entry<List<String>, List<String>>> real = bin.iterator();
-		while(iter.hasNext()){
-			Entry<List<String>, List<String>> test = real.next();
-			Index.Block block = iter.next();
-			
-			assertEquals(test.getKey().toString(), block.getPaths().toString());
-			if(block.getLabels() != null){
-				block.getLabels().forEach(s->{
-					assertEquals(1, s.getLabels().length);
-				});
-			}
-		}
+		assertEquals(index.getBlocks(), index.getBlocks(2));
+		assertEquals(24, index.getBlocks(1).size());
+		assertEquals(7713, index.getBlocks(2).size());
 	}
 	
 	@Test
-	public void robotsK2() throws IOException, ClassNotFoundException, IllegalArgumentException, InterruptedException{
+	public void robotsK2() throws IOException, ClassNotFoundException, IllegalArgumentException{
 		UniqueGraph<Integer, Predicate> graph = IndexUtil.readGraph(ClassLoader.getSystemResourceAsStream("robots.edge"));
 		List<Entry<List<String>, List<String>>> bin = readGraph("robots2.bin");
 		
-		Index index = new Index(graph, 2, false, true, 1);
-		index.sort();
+		BisimIndexCalculator calculator = new BisimIndexCalculator();
+		calculator.setK(2);
+		calculator.setSorted(true);
+		BisimIndex index = calculator.compute(graph);
 		
-		List<Index.Block> blocks = index.getBlocks();
+		List<? extends BisimBlock> blocks = index.getBlocks();
 		assertEquals(7713, bin.size());
 		assertEquals(7713, blocks.size());
 		
-		Iterator<Index.Block> iter = blocks.iterator();
+		Iterator<? extends BisimBlock> iter = blocks.iterator();
 		Iterator<Entry<List<String>, List<String>>> real = bin.iterator();
 		while(iter.hasNext()){
 			Entry<List<String>, List<String>> test = real.next();
-			Index.Block block = iter.next();
+			BisimBlock block = iter.next();
 			
 			assertEquals(test.getKey().toString(), block.getPaths().toString());
 			assertEquals(test.getValue().toString(), block.getLabels().stream().map(LabelSequence::toString).sorted().toList().toString());
@@ -191,22 +179,24 @@ public class BisimIndexCalculatorTest{
 	}
 	
 	@Test
-	public void robotsK1() throws IOException, ClassNotFoundException, IllegalArgumentException, InterruptedException{
+	public void robotsK1() throws IOException, ClassNotFoundException, IllegalArgumentException{
 		UniqueGraph<Integer, Predicate> graph = IndexUtil.readGraph(ClassLoader.getSystemResourceAsStream("robots.edge"));
 		List<Entry<List<String>, List<String>>> bin = readGraph("robots1.bin");
 		
-		Index index = new Index(graph, 1, false, true, 1);
-		index.sort();
+		BisimIndexCalculator calculator = new BisimIndexCalculator();
+		calculator.setK(1);
+		calculator.setSorted(true);
+		BisimIndex index = calculator.compute(graph);
 		
-		List<Index.Block> blocks = index.getBlocks();
+		List<? extends BisimBlock> blocks = index.getBlocks();
 		assertEquals(24, bin.size());
 		assertEquals(24, blocks.size());
 		
-		Iterator<Index.Block> iter = blocks.iterator();
+		Iterator<? extends BisimBlock> iter = blocks.iterator();
 		Iterator<Entry<List<String>, List<String>>> real = bin.iterator();
 		while(iter.hasNext()){
 			Entry<List<String>, List<String>> test = real.next();
-			Index.Block block = iter.next();
+			BisimBlock block = iter.next();
 			
 			assertEquals(test.getKey().toString(), block.getPaths().toString());
 			assertEquals(test.getValue().toString(), block.getLabels().stream().map(LabelSequence::toString).toList().toString());
@@ -214,7 +204,7 @@ public class BisimIndexCalculatorTest{
 	}
 
 	@Test
-	public void constructionTest() throws IllegalArgumentException, InterruptedException{
+	public void constructionTest() throws IllegalArgumentException{
 		Predicate l0 = new Predicate(0, "0");
 		Predicate l1 = new Predicate(1, "1");
 		Predicate l2 = new Predicate(2, "2");
@@ -240,13 +230,12 @@ public class BisimIndexCalculatorTest{
 		
 		BisimIndexCalculator calculator = new BisimIndexCalculator();
 		calculator.setK(4);
-		calculator.setComputeLabels(true);
 		calculator.setSorted(true);
 		BisimIndex index = calculator.compute(g);
 		
-		List<BisimBlock> blocks = index.getBlocks();
+		List<? extends BisimBlock> blocks = index.getBlocks();
 		assertEquals(49, blocks.size());
-		Iterator<BisimBlock> iter = blocks.iterator();
+		Iterator<? extends BisimBlock> iter = blocks.iterator();
 		
 		BisimBlock block = iter.next();
 		assertEquals("[(0,0)]", block.getPaths().toString());

@@ -76,7 +76,8 @@ public class CanonForm{
 	/**
 	 * The CPQ this canonical form was constructed from.
 	 */
-	private final CPQ cpq;
+	@Deprecated
+	private final CPQ cpq;//TODO needed?
 	/**
 	 * True if the original input CPQ was a core.
 	 */
@@ -105,7 +106,7 @@ public class CanonForm{
 	 * @return The CPQ this canonical form was constructed from.
 	 */
 	public CPQ getCPQ(){
-		return cpq;
+		return cpq;//TODO is a representative equivalent core faster than the actual core? Should test that, we can pick either nowadays
 	}
 	
 	/**
@@ -142,6 +143,8 @@ public class CanonForm{
  		for(Entry<Predicate, int[]> pair : input.getLabels()){
  			labels.put(pair.getKey(), pair.getValue().length);
  		}
+ 		
+ 		//TODO return core? return original input if that was already a core
  		
  		//relabel the graph itself
 		return new CanonForm(source, target, labels, canon.getCanonicalGraph(), cpq, original.getEdgeCount() == core.getEdgeCount());
@@ -215,6 +218,8 @@ public class CanonForm{
 			nolabel
 		);
 	}
+	
+//	public static CPQ from TODO map CPQ from byte[]
 	
 	/**
 	 * Simple object for compiling information on objects with the same label.

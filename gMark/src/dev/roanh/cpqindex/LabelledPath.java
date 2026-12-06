@@ -23,7 +23,7 @@ import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
 
-import dev.roanh.gmark.index.bisim.BisimBlockFull;
+import dev.roanh.gmark.index.bisim.BisimBlock;
 import dev.roanh.gmark.index.bisim.PathPair;
 import dev.roanh.gmark.type.schema.Predicate;
 
@@ -64,7 +64,7 @@ public final class LabelledPath{
 	/**
 	 * After blocks are computed this is the block this segment is contained in.
 	 */
-	private BisimBlockFull block;
+	private BisimBlock block;
 	/**
 	 * Precomputed hash code value for this segment.
 	 */
@@ -150,7 +150,7 @@ public final class LabelledPath{
 	 * Sets the block for this segment.
 	 * @param block The block this segment is in.
 	 */
-	public void setBlock(BisimBlockFull block){
+	public void setBlock(BisimBlock block){
 		this.block = block;
 	}
 	
@@ -201,7 +201,7 @@ public final class LabelledPath{
 	 * Gets the block this segment is in, if set.
 	 * @return The block this segment is in.
 	 */
-	public BisimBlockFull getBlock(){
+	public BisimBlock getBlock(){
 		return block;
 	}
 	

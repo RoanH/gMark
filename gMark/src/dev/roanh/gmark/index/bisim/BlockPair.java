@@ -30,7 +30,7 @@ import dev.roanh.gmark.util.RangeList;
  * @param first The first block.
  * @param second The second block.
  */
-public final record BlockPair(BisimBlockFull first, BisimBlockFull second){
+public final record BlockPair(BisimBlock first, BisimBlock second){
 	
 	/**
 	 * Constructs a new block pair from the given path pair.

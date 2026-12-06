@@ -6,9 +6,9 @@ import dev.roanh.gmark.type.schema.Predicate;
 import dev.roanh.gmark.util.RangeList;
 
 public class BisimIndexFull extends BisimIndex{
-	private final RangeList<List<BisimBlock>> layers;
+	private final RangeList<List<BisimBlockFull>> layers;
 
-	protected BisimIndexFull(int k, RangeList<List<BisimBlock>> layers, RangeList<Predicate> predicates){
+	protected BisimIndexFull(int k, RangeList<List<BisimBlockFull>> layers, RangeList<Predicate> predicates){
 		super(k, layers.get(k - 1), predicates);
 		this.layers = layers;
 	}
@@ -18,7 +18,7 @@ public class BisimIndexFull extends BisimIndex{
 	 * @param k The layer to get computed blocks for.
 	 * @return All the blocks in this index at layer k.
 	 */
-	public final List<BisimBlock> getBlocks(int k){
+	public final List<BisimBlockFull> getBlocks(int k){
 		return layers.get(k - 1);
 	}
 }

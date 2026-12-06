@@ -18,12 +18,20 @@ public class BisimIndex{
 	 * List of all blocks in the final layer of this index.
 	 * This is the layer for k equal to {@link #k}.
 	 */
-	private final List<BisimBlock> blocks;
+	private final List<? extends BisimBlock> blocks;
 	
-	protected BisimIndex(int k, List<BisimBlock> blocks, RangeList<Predicate> predicates){
+	protected BisimIndex(int k, List<? extends BisimBlock> blocks, RangeList<Predicate> predicates){
 		this.k = k;
 		this.blocks = blocks;
 		this.predicates = predicates;
+	}
+	
+	/**
+	 * Gets all the predicates (labels) used in this index.
+	 * @return All predicates in this index.
+	 */
+	public RangeList<Predicate> getPredicates(){
+		return predicates;
 	}
 	
 	/**
@@ -38,7 +46,7 @@ public class BisimIndex{
 	 * Gets all the level k blocks in this index.
 	 * @return All the blocks in this index.
 	 */
-	public final List<BisimBlock> getBlocks(){
+	public final List<? extends BisimBlock> getBlocks(){
 		return blocks;
 	}
 }

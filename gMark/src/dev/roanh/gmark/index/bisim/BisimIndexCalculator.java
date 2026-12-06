@@ -27,17 +27,13 @@ public class BisimIndexCalculator{
 //	 * really relevant when printing the index with {@link #print()},
 //	 * calling {@link Block#getCores()} or calling {@link Block#getLabels()}.
 //	 */
-	@Deprecated//? full=yes, otherwise=no? should work
-	private boolean computeLabels;//default false
-	private boolean sorted;
+//	@Deprecated//? full=yes, otherwise=no? should work, decided: the full index will have labels, actually, just always compute them, they are always relevant
+//	private boolean computeLabels;//default false
+	private boolean sorted;//affects last index layer only when used on a full index, or should we sort all? probably? maybe? never printed I think?
 	/**
 	 * Progress listener to inform of any computation updates.
 	 */
 	private BisimProgressListener progress = BisimProgressListener.NONE;
-	
-	public void setComputeLabels(boolean computeLabels){
-		this.computeLabels = computeLabels;
-	}
 	
 	public void setK(int k){
 		this.k = k;
@@ -52,18 +48,18 @@ public class BisimIndexCalculator{
 	}
 
 	public BisimIndexFull computeFull(UniqueGraph<Integer, Predicate> g) throws IllegalArgumentException{
-		IndexData data = computeLayers(g);
+		IndexData<BisimBlockFull> data = computeLayers(g, BisimBlockFull::new);
 		return new BisimIndexFull(k, data.layers(), data.predicates());
 	}
 	
 //	 * @throws IllegalArgumentException When the diameter of this index k is less than 1 or too many labels are in the graph.
 
 	public BisimIndex compute(UniqueGraph<Integer, Predicate> g) throws IllegalArgumentException{
-		IndexData data = computeLayers(g);
+		IndexData<BisimBlock> data = computeLayers(g, BisimBlock::new);
 		return new BisimIndex(k, data.layers().get(k - 1), data.predicates());
 	}
 	
-	private IndexData computeLayers(UniqueGraph<Integer, Predicate> g) throws IllegalArgumentException{
+	private <B extends BisimBlock> IndexData<B> computeLayers(UniqueGraph<Integer, Predicate> g, BlockConstructor<B> ctor) throws IllegalArgumentException{
 		if(k <= 0){
 			throw new IllegalArgumentException("Invalid value of k for bisimulation, has to be 1 or greater.");
 		}
@@ -73,12 +69,12 @@ public class BisimIndexCalculator{
 			throw new IllegalArgumentException("More labels in the input graph than supported.");
 		}
 		
-		RangeList<List<BisimBlock>> layers = computeBlocks(partition(g, predicates));
+		RangeList<List<B>> layers = computeBlocks(partition(g, predicates), ctor);
 		if(sorted){
 			sort(layers.get(k - 1));
 		}
 		
-		return new IndexData(layers, predicates);
+		return new IndexData<B>(layers, predicates);
 	}
 	
 	/**
@@ -155,7 +151,7 @@ public class BisimIndexCalculator{
 						});
 						
 						path.addSegment(seg, end);
-						if(k2 == 0 && computeLabels){//slight optimisation, since we only need one combination to find all paths
+						if(k2 == 0){//slight optimisation, since we only need one combination to find all paths
 							for(LabelSequence labels : seg.getLabels()){
 								for(LabelSequence label : end.getLabels()){
 									path.addLabel(labels, label);
@@ -197,22 +193,22 @@ public class BisimIndexCalculator{
 	 * @param segments The partitioned segments of the graph.
 	 * @see #partition(UniqueGraph)
 	 */
-	private final RangeList<List<BisimBlock>> computeBlocks(RangeList<List<LabelledPath>> segments){
+	private final <B extends BisimBlock> RangeList<List<B>> computeBlocks(RangeList<List<LabelledPath>> segments, BlockConstructor<B> ctor){
 		Map<Pair, LabelledPath> unused = new HashMap<Pair, LabelledPath>();
-		RangeList<List<BisimBlock>> layers = new RangeList<List<BisimBlock>>(k, ArrayList::new);
+		RangeList<List<B>> layers = new RangeList<List<B>>(k, ArrayList::new);
 		
 		for(int j = 0; j < k; j++){
 			final int lk = j + 1;
 			progress.computeBlocksStart(lk);
 
-			List<BisimBlock> layerBlocks = layers.get(j);
+			List<B> layerBlocks = layers.get(j);
 			List<LabelledPath> segs = segments.get(j);
 			int start = 0;
 			int lastId = segs.get(0).getSegmentId();
 			for(int i = 0; i <= segs.size(); i++){
 				if(i == segs.size() || segs.get(i).getSegmentId() != lastId){
 					List<LabelledPath> slice = segs.subList(start, i);
-					layerBlocks.add(new BisimBlock(lk, computeLabels, slice));
+					layerBlocks.add(ctor.newBlock(lk, slice));
 					
 					if(lk != k){
 						for(LabelledPath path : slice){
@@ -238,14 +234,14 @@ public class BisimIndexCalculator{
 		
 		//any remaining pairs denote blocks from previous layers
 		List<LabelledPath> remaining = unused.values().stream().sorted(Comparator.comparing(LabelledPath::getSegmentId)).toList();
-		List<BisimBlock> lastLayerBlocks = layers.get(k - 1);
+		List<B> lastLayerBlocks = layers.get(k - 1);
 		if(!remaining.isEmpty()){
 			int start = 0;
 			int lastId = remaining.get(0).getSegmentId();
 			for(int i = 0; i <= remaining.size(); i++){
 				if(i == remaining.size() || remaining.get(i).getSegmentId() != lastId){
 					List<LabelledPath> slice = remaining.subList(start, i);
-					lastLayerBlocks.add(new BisimBlock(k, computeLabels, slice));
+					lastLayerBlocks.add(ctor.newBlock(k, slice));
 					
 					if(i != remaining.size()){
 						lastId = remaining.get(i).getSegmentId();
@@ -334,7 +330,7 @@ public class BisimIndexCalculator{
 //	 * more organised or deterministic.
 //	 * @see #print()
 //	 */
-	private static final void sort(List<BisimBlock> blocks){
+	private static final void sort(List<? extends BisimBlock> blocks){
 		for(BisimBlock block : blocks){
 			block.getPaths().sort(null);
 			if(block.getLabels() != null){
@@ -345,6 +341,12 @@ public class BisimIndexCalculator{
 		blocks.sort(Comparator.comparing(b->b.getPaths().get(0)));
 	}
 	
-	private static record IndexData(RangeList<List<BisimBlock>> layers, RangeList<Predicate> predicates){
+	private static record IndexData<B extends BisimBlock>(RangeList<List<B>> layers, RangeList<Predicate> predicates){
+	}
+	
+	@FunctionalInterface
+	private abstract interface BlockConstructor<B extends BisimBlock>{
+		
+		public abstract B newBlock(int k, List<LabelledPath> paths);
 	}
 }

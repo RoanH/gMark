@@ -30,6 +30,10 @@ public class BisimBlockFull extends BisimBlock{
 		ancestor = range.hasAncestor() ? range.getAncestor().getBlock() : null;
 	}
 	
+	public BisimBlock getAncestor(){
+		return ancestor;
+	}
+	
 //	/**
 //	 * Reads a previously saved block from the given input stream.
 //	 * @param in The stream to read from.

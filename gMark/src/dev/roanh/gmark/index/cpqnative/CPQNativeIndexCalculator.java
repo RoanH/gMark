@@ -178,7 +178,7 @@ public class CPQNativeIndexCalculator{
 	
 	
 	
-	
+	private static record BlockData()
 	
 	private final class NautyThread extends Thread{
 		private final NautyApi nauty = new NautyApi();

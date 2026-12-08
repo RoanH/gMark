@@ -147,6 +147,7 @@ public class CanonForm{
  		//TODO return core? return original input if that was already a core
  		
  		//relabel the graph itself
+ 		//TODO return the core->cpq same performance as saving a random representative
 		return new CanonForm(source, target, labels, canon.getCanonicalGraph(), cpq, original.getEdgeCount() == core.getEdgeCount());
 	}
 	

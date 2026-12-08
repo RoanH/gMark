@@ -338,8 +338,9 @@ public class DatabaseGraph{
 		final int start = data[source];
 		if(start == data[source + 1]){
 			return ResultGraph.empty(vertexCount);
+		}else{
+			return ResultGraph.single(vertexCount, source, true, data[start + label.getID()], data[start + label.getID() + 1], data);
 		}
-		return ResultGraph.single(vertexCount, source, true, data[start + label.getID()], data[start + label.getID() + 1], data);
 	}
 	
 	/**
@@ -359,13 +360,10 @@ public class DatabaseGraph{
 		
 		final int[] data = label.isInverse() ? reverseSlt : slt;
 		final int start = data[source];
-		if(start == data[source + 1]){
+		if(start == data[source + 1] || Arrays.binarySearch(data, data[start + label.getID()], data[start + label.getID() + 1], target) < 0){
 			return ResultGraph.empty(vertexCount);
-		}
-		if(Arrays.binarySearch(data, data[start + label.getID()], data[start + label.getID() + 1], target) >= 0){
-			return ResultGraph.single(vertexCount, source, target);
 		}else{
-			return ResultGraph.empty(vertexCount);
+			return ResultGraph.single(vertexCount, source, target);
 		}
 	}
 	

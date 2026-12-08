@@ -177,6 +177,41 @@ public class DatabaseGraphTest{
 	}
 	
 	@Test
+	public void selectTargetEmpty(){
+		DatabaseGraph db = createDatabaseGraph();
+		assertPaths(db.selectLabel(l0, 1), List.of());
+		assertPaths(db.selectLabel(l0.getInverse(), 0), List.of());
+	}
+	
+	@Test
+	public void selectSourceEmpty(){
+		DatabaseGraph db = createDatabaseGraph();
+		assertPaths(db.selectLabel(0, l0), List.of());
+		assertPaths(db.selectLabel(1, l0.getInverse()), List.of());
+	}
+	
+	@Test
+	public void selectExactEmpty(){
+		DatabaseGraph db = createDatabaseGraph();
+		assertPaths(db.selectLabel(0, l0, 4), List.of());
+		assertPaths(db.selectLabel(1, l0.getInverse(), 2), List.of());
+	}
+	
+	@Test
+	public void selectLastVertexEmpty(){
+		IntGraph graph = new IntGraph(3, 2);
+		graph.addEdge(0, 1, 0);
+		graph.addEdge(1, 0, 0);
+		DatabaseGraph db = new DatabaseGraph(graph);
+		assertPaths(db.selectLabel(l0, 2), List.of());
+		assertPaths(db.selectLabel(l0.getInverse(), 2), List.of());
+		assertPaths(db.selectLabel(2, l0), List.of());
+		assertPaths(db.selectLabel(2, l0.getInverse()), List.of());
+		assertPaths(db.selectLabel(2, l0, 0), List.of());
+		assertPaths(db.selectLabel(2, l0.getInverse(), 0), List.of());
+	}
+	
+	@Test
 	public void selectInv0(){
 		ResultGraph result = createDatabaseGraph().selectLabel(l0.getInverse());
 		

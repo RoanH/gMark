@@ -738,7 +738,7 @@ public class Index{
 		private final void addCore(CanonForm canon, boolean noSave){
 			if(canonCores.add(canon.toHashCanon())){
 				if(!noSave){
-					cores.add(canon.getCPQ());//TODO this adds basically one candidate... should just reverse the canon form -though not at compute time, actually isn't using cores here plain faster anyway?
+					cores.add(canon.getCore());//TODO this adds basically one candidate... should just reverse the canon form -though not at compute time, actually isn't using cores here plain faster anyway?
 				}
 			}
 		}

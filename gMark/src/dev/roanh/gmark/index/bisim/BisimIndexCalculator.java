@@ -18,8 +18,9 @@ import dev.roanh.gmark.util.graph.generic.UniqueGraph.GraphEdge;
 public class BisimIndexCalculator{
 	/**
 	 * The value of k (the CPQ diameter) to compute the index for.
+	 * Not set to a valid value by default.
 	 */
-	private int k;//default 0 (invalid)
+	protected int k;
 //	/**
 //	 * Boolean indicating whether explicit representations of cores
 //	 * and label sequences should be saved for the computed blocks.

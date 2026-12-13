@@ -34,6 +34,24 @@ public class BisimBlockFull extends BisimBlock{
 		return ancestor;
 	}
 	
+	public boolean hasAncestor(){
+		return ancestor != null;
+	}
+	
+	public List<BlockPair> getCombinations(){
+		return combinations;
+	}
+	
+	/**
+	 * Checks if this block is new at its layer, meaning it is not a
+	 * refinement of a block on a previous index layer. New blocks capture
+	 * connections between vertices that were not connected at lower values of k.
+	 * @return True if this a new block instead of a refined block.
+	 */
+	public boolean isNewBlock(){
+		return combinations.isEmpty();
+	}
+	
 //	/**
 //	 * Reads a previously saved block from the given input stream.
 //	 * @param in The stream to read from.

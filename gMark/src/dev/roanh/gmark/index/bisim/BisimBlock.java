@@ -7,8 +7,9 @@ import java.util.stream.Collectors;
 import dev.roanh.cpqindex.LabelSequence;
 import dev.roanh.cpqindex.LabelledPath;
 import dev.roanh.cpqindex.Pair;
+import dev.roanh.gmark.type.IDable;
 
-public class BisimBlock{
+public class BisimBlock implements IDable{
 	/**
 	 * The ID of this block.
 	 */
@@ -134,9 +135,12 @@ public class BisimBlock{
 	/**
 	 * Gets the ID of this block. This is equal to
 	 * the ID of the segments this block was built from.
+	 * <p>
+	 * {@inheritDoc}
 	 * @return The ID of this block.
 	 */
-	public final int getId(){
+	@Override
+	public final int getID(){
 		return id;
 	}
 	

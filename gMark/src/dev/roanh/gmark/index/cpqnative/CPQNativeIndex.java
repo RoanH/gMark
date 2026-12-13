@@ -1,5 +1,7 @@
 package dev.roanh.gmark.index.cpqnative;
 
-public class CPQNativeIndex{
+import dev.roanh.gmark.index.bisim.BisimIndex;
+
+public class CPQNativeIndex extends BisimIndex{
 
 }

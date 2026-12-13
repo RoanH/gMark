@@ -105,7 +105,7 @@ public class CanonForm{
 	 * Gets the CPQ this canonical form was constructed from.
 	 * @return The CPQ this canonical form was constructed from.
 	 */
-	public CPQ getCPQ(){
+	public CPQ getCore(){
 		return cpq;//TODO is a representative equivalent core faster than the actual core? Should test that, we can pick either nowadays
 	}
 	
@@ -147,7 +147,7 @@ public class CanonForm{
  		//TODO return core? return original input if that was already a core
  		
  		//relabel the graph itself
- 		//TODO return the core->cpq same performance as saving a random representative
+ 		//TODO return the core->cpq same performance as saving a random representative -- but not always requested so compute on request if input not core
 		return new CanonForm(source, target, labels, canon.getCanonicalGraph(), cpq, original.getEdgeCount() == core.getEdgeCount());
 	}
 	
@@ -342,7 +342,7 @@ public class CanonForm{
 	
 	@Override
 	public boolean equals(Object obj){
-		return obj instanceof CanonForm && Arrays.equals(toBinaryCanon(), ((CanonForm)obj).toBinaryCanon());
+		return obj instanceof CanonForm canon && Arrays.equals(toBinaryCanon(), canon.toBinaryCanon());
 	}
 	
 	@Override

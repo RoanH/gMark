@@ -343,6 +343,6 @@ public final class LabelledPath{
 	
 	@Override
 	public boolean equals(Object obj){
-		return segId == ((LabelledPath)obj).segId;
+		return obj instanceof LabelledPath seg && segId == seg.segId;
 	}
 }

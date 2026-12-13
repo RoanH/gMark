@@ -16,8 +16,8 @@ import java.util.concurrent.locks.ReentrantLock;
 
 import dev.roanh.cpqindex.CanonForm;
 import dev.roanh.cpqindex.CanonForm.CoreHash;
-import dev.roanh.cpqindex.Index.Block;
 import dev.roanh.cpqindex.LabelSequence;
+import dev.roanh.gmark.index.bisim.BisimBlock;
 import dev.roanh.gmark.index.bisim.BisimBlockFull;
 import dev.roanh.gmark.index.bisim.BisimIndexCalculator;
 import dev.roanh.gmark.index.bisim.BisimIndexFull;
@@ -82,18 +82,21 @@ public class CPQNativeIndexCalculator extends BisimIndexCalculator{
 //	 */
 	private final void computeCores(BisimIndexFull base) throws InterruptedException, IllegalStateException{
 		ExecutorService executor = Executors.newFixedThreadPool(threads, NautyThread::new);
+		RangeList<List<BlockData>> layers = new RangeList<List<BlockData>>(k, ArrayList::new);
 
 		//process cores layer by layer
 		for(int i = 0; i < k; i++){
 			progress.coresStart(i + 1);
 			
-			final int total = layers.get(i).size();
+			final int total = base.getBlocks(i).size();
 			Lock lock = new ReentrantLock();
 			Condition cond = lock.newCondition();
 			AtomicInteger done = new AtomicInteger(0);
-			ListIterator<Block> iter = layers.get(i).listIterator(total);
+			ListIterator<BisimBlockFull> iter = base.getBlocks(i).listIterator(total);
+			RangeList<BlockData>
+			
 			while(iter.hasPrevious()){
-				Block block = iter.previous();
+				BisimBlockFull block = iter.previous();
 				executor.execute(()->{
 					try{
 						((NautyThread)Thread.currentThread()).computeCores(block);
@@ -142,7 +145,6 @@ public class CPQNativeIndexCalculator extends BisimIndexCalculator{
 		}
 		
 		executor.shutdown();
-		computeCores = true;
 		mapCoresToBlocks();
 	}
 	
@@ -159,7 +161,7 @@ public class CPQNativeIndexCalculator extends BisimIndexCalculator{
 	
 	
 	
-	private static record BlockData(Set<CoreHash> canonCores, List<CPQ> cores){
+	private static record BlockData(BisimBlock block, Set<CoreHash> canonCores, List<CPQ> cores){
 	}
 	
 	private final class NautyThread extends Thread{
@@ -174,13 +176,13 @@ public class CPQNativeIndexCalculator extends BisimIndexCalculator{
 		}
 		
 		private final class BlockCalculation{
-			private final RangeList<BlockData> previousLayers;
+			private final RangeList<BlockData> previousLayer;
 			private final BisimBlockFull block;
 			private final Set<CoreHash> canonCores = new HashSet<CoreHash>();
 			private final List<CPQ> cores = new ArrayList<CPQ>();//only for k != max k
 			
-			private BlockCalculation(RangeList<BlockData> previousLayers, BisimBlockFull block){
-				this.previousLayers = previousLayers;
+			private BlockCalculation(RangeList<BlockData> previousLayer, BisimBlockFull block){
+				this.previousLayer = previousLayer;
 				this.block = block;
 			}
 			
@@ -193,7 +195,7 @@ public class CPQNativeIndexCalculator extends BisimIndexCalculator{
 				//inherited from previous layer blocks
 				if(block.hasAncestor()){//only need to go back one level since the previous level already collected the level before that
 					//these are by definition of a different diameter
-					BlockData ancestor = previousLayers.get(block);
+					BlockData ancestor = previousLayer.get(block.getAncestor());
 					canonCores.addAll(ancestor.canonCores);
 					cores.addAll(ancestor.cores);
 				}
@@ -209,9 +211,9 @@ public class CPQNativeIndexCalculator extends BisimIndexCalculator{
 				}else{
 					//all combinations of cores from previous layers (this can generate duplicates, but all are cores unless both cores are a loop)
 					for(BlockPair pair : block.getCombinations()){
-						BlockData from = previousLayers.get(pair.first());
+						BlockData from = previousLayer.get(pair.first());
 						for(CPQ core1 : from.cores()){
-							BlockData to = previousLayers.get(pair.second());
+							BlockData to = previousLayer.get(pair.second());
 							for(CPQ core2 : to.cores()){
 								addPotentialCore(CPQ.concat(core1, core2));
 							}
@@ -279,7 +281,7 @@ public class CPQNativeIndexCalculator extends BisimIndexCalculator{
 					}
 				}
 				
-				return new BlockData(canonCores, cores);
+				return new BlockData(block, canonCores, cores);
 			}
 			
 			/**
@@ -338,6 +340,7 @@ public class CPQNativeIndexCalculator extends BisimIndexCalculator{
 			
 			private final void addCore(CanonForm canon){
 				if(canonCores.add(canon.toHashCanon()) && block.getK() < k){
+					//block for k = max k are never used in later calculation steps so explicit forms can be computed later on request
 					cores.add(canon.getCore());
 				}
 			}

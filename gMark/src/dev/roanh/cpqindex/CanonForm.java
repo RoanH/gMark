@@ -124,7 +124,7 @@ public class CanonForm{
 	 * @return The computed canonical form.
 	 * @throws InterruptedException When the current thread is interrupted.
 	 */
-	public static CanonForm computeCanon(NautyApi nauty, CPQ cpq, boolean isCore) throws InterruptedException{
+	public static CanonForm computeCanon(NautyApi nauty, CPQ cpq, boolean isCore) throws InterruptedException{//TODO integrate with current API
 		QueryGraphCPQ original = cpq.toQueryGraph();
 		QueryGraphCPQ core = isCore ? original : original.computeCore();
 		

@@ -4,10 +4,9 @@ import java.util.Set;
 
 import dev.roanh.cpqindex.CanonForm.CoreHash;
 import dev.roanh.gmark.index.bisim.BisimBlock;
-import dev.roanh.gmark.index.bisim.BisimBlockFull;
 
-public class CPQNativeBlock extends BisimBlockFull{
-	private final BisimBlock base;
+public class CPQNativeBlock extends BisimBlock{
+//	private final BisimBlock base;
 //	/**
 //	 * Explicit core information for cores stored in this block.
 //	 * This list is never restored for an index that was saved and

@@ -56,7 +56,7 @@ public final record BlockPair(BisimBlock first, BisimBlock second){
 	 * @throws IOException When an IOException occurs.
 	 */
 	public void write(DataOutputStream out) throws IOException{
-		out.writeInt(first.getId());
-		out.writeInt(second.getId());
+		out.writeInt(first.getID());
+		out.writeInt(second.getID());
 	}
 }

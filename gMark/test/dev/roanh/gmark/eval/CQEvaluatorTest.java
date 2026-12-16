@@ -30,6 +30,8 @@ import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
+import dev.roanh.gmark.data.SourceTargetPair;
+import dev.roanh.gmark.lang.cpq.CPQ;
 import dev.roanh.gmark.lang.cq.CQ;
 import dev.roanh.gmark.lang.cq.VarCQ;
 import dev.roanh.gmark.type.schema.Predicate;
@@ -104,6 +106,50 @@ public class CQEvaluatorTest{
 			tuple.add(values[index]);
 		}
 		expected.add(tuple);
+	}
+
+	@Test
+	public void reachability(){
+		DatabaseGraph graph = new DatabaseGraph(example());
+		ReachabilityQueryEvaluator reachability = new ReachabilityQueryEvaluator(graph);
+		CQEvaluator evaluator = new CQEvaluator(graph);
+		for(CPQ cpq : List.of(
+			CPQ.label(first), CPQ.labels(first, second), CPQ.label(second.getInverse()),
+			CPQ.labels(first.getInverse(), second, first), CPQ.intersect(first, second),
+			CPQ.intersect(CPQ.labels(first, second), CPQ.label(first.getInverse())),
+			CPQ.intersect(CPQ.id(), CPQ.label(first)), CPQ.id()
+		)){
+			CQResult result = evaluator.evaluate(cpq.toCQ());
+			Set<SourceTargetPair> actual = new HashSet<>();
+			for(List<Integer> tuple : result.getTuples()){
+				actual.add(new SourceTargetPair(tuple.getFirst(), tuple.getLast()));
+			}
+			assertEquals(Set.copyOf(reachability.evaluate(PathQuery.of(cpq)).getSourceTargetPairs()), actual, cpq::toString);
+		}
+	}
+
+	@Test
+	public void singleEdgePlan(){
+		CQ query = CQ.parse("(z, a) ← a(z, x), b(x, x)", List.of(first, second));
+		VarCQ z = query.getVariable("z");
+		VarCQ x = query.getVariable("x");
+		VarCQ a = query.getVariable("a");
+		SingleEdgePlan plan = SingleEdgePlan.of(query);
+		assertEquals(List.of(a, z), plan.head());
+		assertEquals(3, plan.steps().size());
+		ReachabilityQueryEvaluator evaluator = new ReachabilityQueryEvaluator(example());
+		SingleEdgePlan.Step edge = plan.steps().getFirst();
+		assertEquals(z, edge.source());
+		assertEquals(x, edge.target());
+		assertEquals(4, evaluator.evaluate(PathQuery.of(edge.path())).getEdgeCount());
+		SingleEdgePlan.Step loop = plan.steps().get(1);
+		assertEquals(x, loop.source());
+		assertEquals(x, loop.target());
+		assertEquals(0, evaluator.evaluate(PathQuery.of(loop.path())).getEdgeCount());
+		SingleEdgePlan.Step isolated = plan.steps().getLast();
+		assertEquals(a, isolated.source());
+		assertEquals(a, isolated.target());
+		assertEquals(4, evaluator.evaluate(PathQuery.of(isolated.path())).getEdgeCount());
 	}
 
 	@Test

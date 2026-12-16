@@ -19,17 +19,12 @@
 package dev.roanh.gmark.eval;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 
-import dev.roanh.gmark.ast.QueryTree;
 import dev.roanh.gmark.data.SourceTargetPair;
-import dev.roanh.gmark.lang.cq.AtomCQ;
 import dev.roanh.gmark.lang.cq.CQ;
 import dev.roanh.gmark.lang.cq.VarCQ;
 
@@ -39,16 +34,16 @@ import dev.roanh.gmark.lang.cq.VarCQ;
  */
 public class CQEvaluator{
 	/**
-	 * The graph to query.
+	 * Evaluates the path query for each plan step.
 	 */
-	private final DatabaseGraph graph;
+	private final ReachabilityQueryEvaluator evaluator;
 
 	/**
 	 * Constructs a conjunctive query evaluator.
 	 * @param graph The database graph.
 	 */
 	public CQEvaluator(DatabaseGraph graph){
-		this.graph = Objects.requireNonNull(graph);
+		evaluator = new ReachabilityQueryEvaluator(Objects.requireNonNull(graph));
 	}
 
 	/**
@@ -58,26 +53,16 @@ public class CQEvaluator{
 	 * @return The distinct assignments to the free variables.
 	 */
 	public CQResult evaluate(CQ query){
-		List<VarCQ> head = query.getFreeVariables().stream().sorted(Comparator.comparing(VarCQ::getName)).toList();
-		Set<VarCQ> isolated = new HashSet<>(head);
-		isolated.addAll(query.getBoundVariables());
-
+		SingleEdgePlan plan = SingleEdgePlan.of(query);
 		List<Map<VarCQ, Integer>> rows = List.of(Map.of());
-		QueryTree body = query.toAbstractSyntaxTree();
-		for(int i = 0; i < body.getArity() && !rows.isEmpty(); i++){
-			AtomCQ atom = (AtomCQ)body.getOperand(i).getEdgeAtom();
-			isolated.remove(atom.getSource());
-			isolated.remove(atom.getTarget());
-			rows = join(rows, atom.getSource(), atom.getTarget(), graph.selectLabel(atom.getLabel()));
-		}
-
-		//A variable outside the body can take any vertex as its value.
-		for(VarCQ variable : isolated){
+		for(SingleEdgePlan.Step step : plan.steps()){
+			ResultGraph relation = evaluator.evaluate(PathQuery.of(step.path()));
+			rows = join(rows, step.source(), step.target(), relation);
 			if(rows.isEmpty()){
 				break;
 			}
-			rows = join(rows, variable, variable, graph.selectIdentity());
 		}
+		List<VarCQ> head = plan.head();
 		return new CQResult(head, rows.stream().map(row->head.stream().map(row::get).toList()));
 	}
 
@@ -95,9 +80,6 @@ public class CQEvaluator{
 		for(Map<VarCQ, Integer> row : rows){
 			for(SourceTargetPair edge : edges){
 				if(row.getOrDefault(source, edge.source()) != edge.source() || row.getOrDefault(target, edge.target()) != edge.target()){
-					continue;
-				}
-				if(source.equals(target) && edge.source() != edge.target()){
 					continue;
 				}
 				Map<VarCQ, Integer> match = new HashMap<>(row);
